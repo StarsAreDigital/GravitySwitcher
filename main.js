@@ -13,6 +13,30 @@ import { Win } from './core/win';
 let downKeys = {};
 let running = true;
 const timer = new THREE.Timer();
+const timerDisplay = document.getElementById('timer');
+const completionScreen = document.getElementById('completion-screen');
+
+const resultTime = document.getElementById('result-time');
+const resultRank = document.getElementById('result-rank');
+
+document.getElementById('restart-level').addEventListener('click', () => {
+    window.location.reload();
+});
+
+function formatTime(seconds) {
+    const totalSeconds = Math.floor(seconds);
+    const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+    const remainingSeconds = String(totalSeconds % 60).padStart(2, '0');
+    return `${minutes}:${remainingSeconds}`;
+}
+
+function getRank(seconds) {
+    const totalSeconds = Math.floor(seconds);
+    if (totalSeconds < 30) return 'S';
+    if (totalSeconds <= 50) return 'A';
+    if (totalSeconds <= 70) return 'B';
+    return 'C';
+}
 
 window.addEventListener('keydown', function (event) {
     if (event.key in downKeys) return;
@@ -40,11 +64,14 @@ window.addEventListener('blur', function (event) {
 });
 
 function animate(time) {
-    if (!running) return;
     timer.update(time);
+    if (!running || levelCompleted) return;
+    
     const deltatime = timer.getDelta();
     const elapsed = timer.getElapsed();
-
+    levelTime += deltatime;
+    timerDisplay.textContent = formatTime(levelTime);
+    
     player.grounded = false;
     const colliderLeft = new THREE.Vector2(
         player.position.x * player.size.x,
@@ -81,12 +108,20 @@ function animate(time) {
 
     player.update({ deltatime, downKeys, elapsed, solidBlocks: solidBlocks, hazards: spikes, checkpoints: checkpoints, orbs: orbs, win: win });
 
+    if (AABB(player, win)) {
+        levelCompleted = true;
+        resultTime.textContent = formatTime(levelTime);
+        resultRank.textContent = getRank(levelTime);
+        completionScreen.hidden = false;
+    }
+    
     cameraFollow(camera, player);
 
     renderer.render(scene, camera);
 }
 
 const scene = new THREE.Scene();
+scene.background = new THREE.Color(0, 0.4, 0.8);
 const camera = new THREE.PerspectiveCamera(
     75, window.innerWidth / window.innerHeight, 0.1, 1000);
 const renderer = new THREE.WebGLRenderer();
@@ -166,13 +201,17 @@ const checkpoints = level1.checkpoints.map(checkpoint => {
     return checkpointObj;
 });
 
-const solidBlocks = level1.platforms.map(platform =>
-    new Solid(
-        new THREE.Mesh(cubeGeometry, groundMaterial),
+const solidBlocks = level1.platforms.map(platform => {
+    const material = new THREE.MeshBasicMaterial({
+        color: platform.color ?? '#808080',
+    });
+
+    return new Solid(
+        new THREE.Mesh(cubeGeometry, material),
         new THREE.Vector2(platform.x, platform.y),
         new THREE.Vector2(platform.width, platform.height),
-    )
-);
+    );
+});
 
 const orbs = level1.orbs.map(orb =>
     new Orb(
