@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 
 <head>
     <meta charset="UTF-8">
@@ -8,11 +8,77 @@
         body {
             margin: 0;
         }
+
+        #game-hud {
+            position: fixed;
+            top: 16px;
+            left: 16px;
+            z-index: 2;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.65);
+            color: white;
+            font: 600 20px Arial, sans-serif;
+        }
+
+        #completion-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 3;
+            display: grid;
+            place-items: center;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+
+        #completion-screen[hidden] {
+            display: none;
+        }
+
+        #completion-screen section {
+            min-width: 240px;
+            padding: 28px 40px;
+            border-radius: 12px;
+            background: #172033;
+        }
+
+        #result-rank {
+            color: #ffd447;
+            font-size: 56px;
+        }
+
+        #restart-level {
+            margin-top: 20px;
+            padding: 12px 20px;
+            border: 0;
+            border-radius: 6px;
+            background: #ffd447;
+            color: #172033;
+            cursor: pointer;
+            font: 600 16px Arial, sans-serif;
+        }
+
+        #restart-level:hover {
+            background: #ffe27a;
+        }
     </style>
     <title>GravSwitcher</title>
 </head>
 
 <body>
+    <div id="game-hud" aria-live="off">Tiempo: <span id="timer">00:00</span></div>
+    <div id="completion-screen" role="dialog" aria-modal="true" aria-labelledby="completion-title" hidden>
+        <section>
+            <h1 id="completion-title">¡Nivel completado!</h1>
+            <p>Tiempo: <strong id="result-time"></strong></p>
+            <p>Rango:</p>
+            <strong id="result-rank"></strong>
+            <br>
+            <button id="restart-level" type="button">Reiniciar nivel</button>
+        </section>
+    </div>
     <script type="module" src="/main.js"></script>
 </body>
 
