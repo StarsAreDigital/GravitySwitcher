@@ -4,7 +4,7 @@ import { Player } from './core/player';
 import { Obstacle } from './core/obstacle';
 import { Orb } from './core/orb';
 import { Solid } from './core/solid';
-import { cameraFollow, pointInBox } from './core/common';
+import { AABB, cameraFollow, pointInBox } from './core/common';
 import level1 from './core/levels/level-1.json';
 import { MTLLoader, OBJLoader, TeapotGeometry } from 'three/examples/jsm/Addons.js';
 import { Checkpoint } from './core/checkpoint';
@@ -12,6 +12,8 @@ import { Win } from './core/win';
 
 let downKeys = {};
 let running = true;
+let levelCompleted = false;
+let levelTime = 0;
 const timer = new THREE.Timer();
 const timerDisplay = document.getElementById('timer');
 const completionScreen = document.getElementById('completion-screen');
@@ -66,12 +68,12 @@ window.addEventListener('blur', function (event) {
 function animate(time) {
     timer.update(time);
     if (!running || levelCompleted) return;
-    
+
     const deltatime = timer.getDelta();
     const elapsed = timer.getElapsed();
     levelTime += deltatime;
     timerDisplay.textContent = formatTime(levelTime);
-    
+
     player.grounded = false;
     const colliderLeft = new THREE.Vector2(
         player.position.x * player.size.x,
@@ -114,7 +116,7 @@ function animate(time) {
         resultRank.textContent = getRank(levelTime);
         completionScreen.hidden = false;
     }
-    
+
     cameraFollow(camera, player);
 
     renderer.render(scene, camera);
